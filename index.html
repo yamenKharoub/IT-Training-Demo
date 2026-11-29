@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT Training Demo - Support Tickets (v1)</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+    .container { max-width: 1000px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    h1 { margin-top: 0; color: #1e3a8a; }
+    .notice { background: #fff3cd; border-left: 4px solid #ffc107; padding: 10px 15px; margin-bottom: 20px; font-size: 14px; }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    input, select { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+    input { flex: 1; min-width: 220px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+    th { background: #f8fafc; font-weight: bold; }
+    .badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    .New { background: #dbeafe; color: #1e40af; }
+    .In-Progress { background: #fef3c7; color: #92400e; }
+    .Completed { background: #dcfce7; color: #166534; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>IT Training Demo</h1>
+    <div class="notice">
+      <strong>Note:</strong> This is a training prototype. Data is stored locally in this browser and is not shared between users.
+    </div>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Search requests by title..." oninput="renderTickets()" />
+      <select id="statusFilter" onchange="renderTickets()">
+        <option value="All">All Statuses</option>
+        <option value="New">New</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Completed">Completed</option>
+      </select>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="ticketTable"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const demoTickets = [
+      { id: "REQ-1", title: "Format PC and reinstall Windows OS for new employee", category: "OS / System", priority: "High", status: "New" },
+      { id: "REQ-2", title: "Install network printer driver on accounting workstation", category: "Printers", priority: "Medium", status: "Completed" },
+      { id: "REQ-3", title: "Replace drum unit and clear error on HP LaserJet printer", category: "Printers", priority: "High", status: "In Progress" },
+      { id: "REQ-4", title: "Install Microsoft Office and Adobe Reader packages", category: "Software", priority: "Low", status: "Completed" },
+      { id: "REQ-5", title: "Fix Outlook email sync and OST profile error", category: "Email", priority: "High", status: "In Progress" },
+      { id: "REQ-6", title: "Print and attach asset tags (labels) for new laptops", category: "Inventory", priority: "Low", status: "New" },
+      { id: "REQ-7", title: "Configure and activate Cisco IP Phone extension at reception", category: "VoIP", priority: "High", status: "Completed" },
+      { id: "REQ-8", title: "Configure network shared folder permissions for HR", category: "Access", priority: "Medium", status: "New" },
+      { id: "REQ-9", title: "Troubleshoot barcode label printer alignment issue", category: "Printers", priority: "Medium", status: "In Progress" },
+      { id: "REQ-10", title: "Join newly formatted desktop to company domain", category: "OS / System", priority: "High", status: "New" }
+    ];
+
+    function renderTickets() {
+      const searchText = document.getElementById("searchInput").value.toLowerCase();
+      const statusValue = document.getElementById("statusFilter").value;
+      const tbody = document.getElementById("ticketTable");
+      tbody.innerHTML = "";
+
+      const filtered = demoTickets.filter(t => {
+        const matchesTitle = t.title.toLowerCase().includes(searchText);
+        const matchesStatus = statusValue === "All" || t.status === statusValue;
+        return matchesTitle && matchesStatus;
+      });
+
+      filtered.forEach(ticket => {
+        const badgeClass = ticket.status.replace(" ", "-");
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${ticket.id}</strong></td>
+            <td>${ticket.title}</td>
+            <td>${ticket.category}</td>
+            <td>${ticket.priority}</td>
+            <td><span class="badge ${badgeClass}">${ticket.status}</span></td>
+          </tr>
+        `;
+      });
+    }
+
+    renderTickets();
+  </script>
+</body>
+</html>
