@@ -1,35 +1,83 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>IT Training Demo - Support Tickets</title>
   <style>
     body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #333; }
     .container { max-width: 1000px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
-    h1 { margin-top: 0; color: #1e3a8a; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+    h1 { margin: 0; color: #1e3a8a; }
     .notice { background: #fff3cd; border-left: 4px solid #ffc107; padding: 10px 15px; margin-bottom: 20px; font-size: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; text-align: center; }
+    .stat-card span { display: block; font-size: 22px; font-weight: bold; color: #1e3a8a; margin-top: 4px; }
+    .add-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 6px; margin-bottom: 20px; }
+    .add-form { display: flex; gap: 10px; flex-wrap: wrap; }
+    .add-form input { flex: 2; min-width: 220px; }
+    .add-form select { flex: 1; min-width: 130px; }
+    .error-msg { color: #dc2626; font-size: 13px; font-weight: bold; margin-top: 8px; display: none; }
     .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
-    input, select { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
-    input { flex: 1; min-width: 220px; }
+    input, select, button { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+    .controls input { flex: 1; min-width: 220px; }
+    button { cursor: pointer; font-weight: bold; border: none; }
+    .btn-primary { background: #1e3a8a; color: #fff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
     th { background: #f8fafc; font-weight: bold; }
-    .badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    .badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; display: inline-block; margin-right: 6px; }
     .New { background: #dbeafe; color: #1e40af; }
     .In-Progress { background: #fef3c7; color: #92400e; }
     .Completed { background: #dcfce7; color: #166534; }
+    .status-select { padding: 5px 8px; font-size: 13px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>IT Training Demo</h1>
+    <div class="header-row">
+      <h1>IT Training Demo</h1>
+      <button type="button" class="btn-danger" onclick="resetDemoData()">Reset Demo Data</button>
+    </div>
+
     <div class="notice">
-      <strong>Note:</strong> This is a training prototype. Data is stored locally in this browser and is not shared between users.
+      <strong>Note:</strong> This is a training prototype. Data is stored locally in this browser (localStorage) and is not shared between users.
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">Total Requests<span id="countTotal">10</span></div>
+      <div class="stat-card">New<span id="countNew">4</span></div>
+      <div class="stat-card">In Progress<span id="countProgress">3</span></div>
+      <div class="stat-card">Completed<span id="countCompleted">3</span></div>
+    </div>
+
+    <div class="add-box">
+      <form class="add-form" novalidate="" onsubmit="addTicket(event)">
+        <input type="text" id="newTitle" placeholder="New request title (e.g., Setup VPN on laptop)...">
+        <select id="newCategory" aria-label="Category">
+                <option value="Network">Network</option>
+                <option value="Printers">Printers</option>
+                <option value="OS / System">OS / System</option>
+                <option value="Servers &amp; Virtualization">Servers &amp; Virtualization</option>
+                <option value="Software &amp; Inventory">Software &amp; Inventory</option>
+                <option value="IP Phones">IP Phones</option>
+                <option value="Access">Access</option>
+                <option value="Email">Email</option>
+            </select>
+        <select id="newPriority">
+          <option value="Low">Low</option>
+          <option value="Medium" selected="">Medium</option>
+          <option value="High">High</option>
+        </select>
+        <button type="submit" class="btn-primary">+ Add Request</button>
+      </form>
+      <div id="validationError" class="error-msg">Validation Error: Request title cannot be empty.</div>
     </div>
 
     <div class="controls">
-      <input type="text" id="searchInput" placeholder="Search requests by title..." oninput="renderTickets()" />
+      <input type="text" id="searchInput" placeholder="Search requests by title..." oninput="renderTickets()">
       <select id="statusFilter" onchange="renderTickets()">
         <option value="All">All Statuses</option>
         <option value="New">New</option>
@@ -48,31 +96,262 @@
           <th>Status</th>
         </tr>
       </thead>
-      <tbody id="ticketTable"></tbody>
+      <tbody id="ticketTable">
+          <tr>
+            <td><strong>REQ-1</strong></td>
+            <td>Configure VLANs and trunk port on Alcatel switch</td>
+            <td>Network</td>
+            <td>High</td>
+            <td>
+              <span class="badge Completed">Completed</span>
+              <select class="status-select" onchange="updateStatus('REQ-1', this.value)">
+                <option value="New">New</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed" selected="">Completed</option>
+              </select>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>REQ-2</strong></td>
+            <td>Install and test network printer driver in HR</td>
+            <td>Printers</td>
+            <td>Medium</td>
+            <td>
+              <span class="badge Completed">Completed</span>
+              <select class="status-select" onchange="updateStatus('REQ-2', this.value)">
+                <option value="New">New</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed" selected="">Completed</option>
+              </select>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>REQ-3</strong></td>
+            <td>Format laptop and install standard office software</td>
+            <td>OS / System</td>
+            <td>High</td>
+            <td>
+              <span class="badge In-Progress">In Progress</span>
+              <select class="status-select" onchange="updateStatus('REQ-3', this.value)">
+                <option value="New">New</option>
+                <option value="In Progress" selected="">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>REQ-4</strong></td>
+            <td>Deploy OCS Inventory Agent on store workstations</td>
+            <td>Software &amp; Inventory</td>
+            <td>Low</td>
+            <td>
+              <span class="badge Completed">Completed</span>
+              <select class="status-select" onchange="updateStatus('REQ-4', this.value)">
+                <option value="New">New</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed" selected="">Completed</option>
+              </select>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>REQ-5</strong></td>
+            <td>Replace faulty IP phone at reception desk</td>
+            <td>IP Phones</td>
+            <td>High</td>
+            <td>
+              <span class="badge In-Progress">In Progress</span>
+              <select class="status-select" onchange="updateStatus('REQ-5', this.value)">
+                <option value="New">New</option>
+                <option value="In Progress" selected="">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>REQ-6</strong></td>
+            <td>Verify Nginx service and HTTP 200 response on lab VM</td>
+            <td>Servers &amp; Virtualization</td>
+            <td>High</td>
+            <td>
+              <span class="badge New">New</span>
+              <select class="status-select" onchange="updateStatus('REQ-6', this.value)">
+                <option value="New" selected="">New</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>REQ-7</strong></td>
+            <td>Troubleshoot static IP and DNS resolution on Ubuntu client</td>
+            <td>Network</td>
+            <td>Medium</td>
+            <td>
+              <span class="badge New">New</span>
+              <select class="status-select" onchange="updateStatus('REQ-7', this.value)">
+                <option value="New" selected="">New</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>REQ-8</strong></td>
+            <td>Clear paper jam and replace drum unit on LaserJet printer</td>
+            <td>Printers</td>
+            <td>Medium</td>
+            <td>
+              <span class="badge In-Progress">In Progress</span>
+              <select class="status-select" onchange="updateStatus('REQ-8', this.value)">
+                <option value="New">New</option>
+                <option value="In Progress" selected="">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>REQ-9</strong></td>
+            <td>Create Active Directory user account in test.com domain</td>
+            <td>Access</td>
+            <td>Low</td>
+            <td>
+              <span class="badge New">New</span>
+              <select class="status-select" onchange="updateStatus('REQ-9', this.value)">
+                <option value="New" selected="">New</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>REQ-10</strong></td>
+            <td>Fix Outlook email sync and OST profile error</td>
+            <td>Email</td>
+            <td>Medium</td>
+            <td>
+              <span class="badge New">New</span>
+              <select class="status-select" onchange="updateStatus('REQ-10', this.value)">
+                <option value="New" selected="">New</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
     </table>
   </div>
 
   <script>
-    const demoTickets = [
-      { id: "REQ-1", title: "Format PC and reinstall Windows OS for new employee", category: "OS / System", priority: "High", status: "New" },
-      { id: "REQ-2", title: "Install printer driver on accounting workstation", category: "Printers", priority: "Medium", status: "Completed" },
-      { id: "REQ-3", title: "Replace drum unit and clear error on HP LaserJet printer", category: "Printers", priority: "High", status: "In Progress" },
-      { id: "REQ-4", title: "Install Microsoft Office and Adobe Reader packages", category: "Software", priority: "Low", status: "Completed" },
-      { id: "REQ-5", title: "Fix Outlook email sync and OST profile error", category: "Email", priority: "High", status: "In Progress" },
-      { id: "REQ-6", title: "Print and attach asset tags (labels) for new laptops", category: "Inventory", priority: "Low", status: "New" },
-      { id: "REQ-7", title: "Configure and activate AlcatelLucent IP Phone extension at reception", category: "VoIP", priority: "High", status: "Completed" },
-      { id: "REQ-8", title: "Configure network shared folder permissions for HR", category: "Access", priority: "Medium", status: "New" },
-      { id: "REQ-9", title: "Troubleshoot barcode label printer alignment issue", category: "Printers", priority: "Medium", status: "In Progress" },
-      { id: "REQ-10", title: "Join newly formatted desktop to company domain", category: "OS / System", priority: "High", status: "New" }
-    ];
+    const STORAGE_KEY = "it_training_demo_tickets_v1";
+
+    const defaultTickets = [
+            { id: "REQ-1", title: "Configure VLANs and trunk port on Alcatel switch", category: "Network", priority: "High", status: "Completed" },
+            { id: "REQ-2", title: "Install and test network printer driver in HR", category: "Printers", priority: "Medium", status: "Completed" },
+            { id: "REQ-3", title: "Format laptop and install standard office software", category: "OS / System", priority: "High", status: "In Progress" },
+            { id: "REQ-4", title: "Deploy OCS Inventory Agent on store workstations", category: "Software & Inventory", priority: "Low", status: "Completed" },
+            { id: "REQ-5", title: "Replace faulty IP phone at reception desk", category: "IP Phones", priority: "High", status: "In Progress" },
+            { id: "REQ-6", title: "Verify Nginx service and HTTP 200 response on lab VM", category: "Servers & Virtualization", priority: "High", status: "New" },
+            { id: "REQ-7", title: "Troubleshoot static IP and DNS resolution on Ubuntu client", category: "Network", priority: "Medium", status: "New" },
+            { id: "REQ-8", title: "Clear paper jam and replace drum unit on LaserJet printer", category: "Printers", priority: "Medium", status: "In Progress" },
+            { id: "REQ-9", title: "Create Active Directory user account in test.com domain", category: "Access", priority: "Low", status: "New" },
+            { id: "REQ-10", title: "Fix Outlook email sync and OST profile error", category: "Email", priority: "Medium", status: "New" }
+        ];
+
+    let tickets = loadTickets();
+
+    function loadTickets() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) { console.error(e); }
+      }
+      return JSON.parse(JSON.stringify(defaultTickets));
+    }
+
+    function saveTickets() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
+    }
+
+    function getNextId() {
+      let maxNum = 0;
+      tickets.forEach(t => {
+        const num = parseInt(t.id.replace("REQ-", ""), 10);
+        if (!isNaN(num) && num > maxNum) maxNum = num;
+      });
+      return "REQ-" + (maxNum + 1);
+    }
+
+    function addTicket(event) {
+      event.preventDefault();
+      const titleInput = document.getElementById("newTitle");
+      const errorDiv = document.getElementById("validationError");
+      const title = titleInput.value.trim();
+
+      if (!title) {
+        errorDiv.style.display = "block";
+        titleInput.style.borderColor = "#dc2626";
+        return;
+      }
+
+      errorDiv.style.display = "none";
+      titleInput.style.borderColor = "#ccc";
+
+      tickets.push({
+        id: getNextId(),
+        title: title,
+        category: document.getElementById("newCategory").value,
+        priority: document.getElementById("newPriority").value,
+        status: "New"
+      });
+
+      saveTickets();
+      titleInput.value = "";
+      renderTickets();
+    }
+
+    function updateStatus(id, newStatus) {
+      const ticket = tickets.find(t => t.id === id);
+      if (ticket) {
+        ticket.status = newStatus;
+        saveTickets();
+        renderTickets();
+      }
+    }
+
+    function resetDemoData() {
+      if (confirm("Reset all requests back to the original 10 demo items?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        tickets = JSON.parse(JSON.stringify(defaultTickets));
+        document.getElementById("searchInput").value = "";
+        document.getElementById("statusFilter").value = "All";
+        document.getElementById("validationError").style.display = "none";
+        renderTickets();
+      }
+    }
+
+    function updateCounters() {
+      document.getElementById("countTotal").textContent = tickets.length;
+      document.getElementById("countNew").textContent = tickets.filter(t => t.status === "New").length;
+      document.getElementById("countProgress").textContent = tickets.filter(t => t.status === "In Progress").length;
+      document.getElementById("countCompleted").textContent = tickets.filter(t => t.status === "Completed").length;
+    }
 
     function renderTickets() {
+      updateCounters();
       const searchText = document.getElementById("searchInput").value.toLowerCase();
       const statusValue = document.getElementById("statusFilter").value;
       const tbody = document.getElementById("ticketTable");
       tbody.innerHTML = "";
 
-      const filtered = demoTickets.filter(t => {
+      const filtered = tickets.filter(t => {
         const matchesTitle = t.title.toLowerCase().includes(searchText);
         const matchesStatus = statusValue === "All" || t.status === statusValue;
         return matchesTitle && matchesStatus;
@@ -86,7 +365,14 @@
             <td>${ticket.title}</td>
             <td>${ticket.category}</td>
             <td>${ticket.priority}</td>
-            <td><span class="badge ${badgeClass}">${ticket.status}</span></td>
+            <td>
+              <span class="badge ${badgeClass}">${ticket.status}</span>
+              <select class="status-select" onchange="updateStatus('${ticket.id}', this.value)">
+                <option value="New" ${ticket.status === "New" ? "selected" : ""}>New</option>
+                <option value="In Progress" ${ticket.status === "In Progress" ? "selected" : ""}>In Progress</option>
+                <option value="Completed" ${ticket.status === "Completed" ? "selected" : ""}>Completed</option>
+              </select>
+            </td>
           </tr>
         `;
       });
@@ -94,5 +380,6 @@
 
     renderTickets();
   </script>
-</body>
-</html>
+
+
+</body></html>
