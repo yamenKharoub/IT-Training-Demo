@@ -1,389 +1,908 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IT Training Demo - Support Tickets</title>
+  <title>Kharoub ITSM — Enterprise ykharoub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <style>
-    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #333; }
-    .container { max-width: 1000px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
-    .header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
-    h1 { margin: 0; color: #1e3a8a; }
-    .notice { background: #fff3cd; border-left: 4px solid #ffc107; padding: 10px 15px; margin-bottom: 20px; font-size: 14px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .stat-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; text-align: center; }
-    .stat-card span { display: block; font-size: 22px; font-weight: bold; color: #1e3a8a; margin-top: 4px; }
-    .add-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 6px; margin-bottom: 20px; }
-    .add-form { display: flex; gap: 10px; flex-wrap: wrap; }
-    .add-form input { flex: 2; min-width: 220px; }
-    .add-form select { flex: 1; min-width: 130px; }
-    .error-msg { color: #dc2626; font-size: 13px; font-weight: bold; margin-top: 8px; display: none; }
-    .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
-    input, select, button { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
-    .controls input { flex: 1; min-width: 220px; }
-    button { cursor: pointer; font-weight: bold; border: none; }
-    .btn-primary { background: #1e3a8a; color: #fff; }
-    .btn-primary:hover { background: #1e40af; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-danger:hover { background: #b91c1c; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
-    th { background: #f8fafc; font-weight: bold; }
-    .badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; display: inline-block; margin-right: 6px; }
-    .New { background: #dbeafe; color: #1e40af; }
-    .In-Progress { background: #fef3c7; color: #92400e; }
-    .Completed { background: #dcfce7; color: #166534; }
-    .status-select { padding: 5px 8px; font-size: 13px; }
-    td:last-child, th:last-child {
-      white-space: nowrap;
-      min-width: 215px;
+    :root {
+      --bg: #f6f8fc;
+      --bg-grad: radial-gradient(circle at top right, rgba(99,102,241,0.08), transparent 45%), radial-gradient(circle at bottom left, rgba(16,185,129,0.05), transparent 45%);
+      --sidebar: #090d16;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 24px rgba(15,23,42,0.05);
     }
-  </style>
+
+    body.dark {
+      --bg: #05080f;
+      --bg-grad: radial-gradient(circle at top right, rgba(99,102,241,0.14), transparent 45%), radial-gradient(circle at bottom left, rgba(16,185,129,0.06), transparent 45%);
+      --sidebar: #03050a;
+      --surface: #0d1322;
+      --surface-2: #161f33;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: rgba(99,102,241,0.18);
+      --shadow: 0 8px 30px rgba(0,0,0,0.45);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg); background-image: var(--bg-grad); background-attachment: fixed;
+      color: var(--text); display: flex; min-height: 100vh; transition: background .2s, color .2s;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 256px; background: var(--sidebar); color: #cbd5e1; padding: 20px 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      flex-shrink: 0; position: sticky; top: 0; height: 100vh;
+      border-right: 1px solid rgba(255,255,255,0.06);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 4px 8px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); margin-bottom: 14px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px;
+      box-shadow: 0 0 20px rgba(99,102,241,0.45);
+    }
+    .brand h2 { margin: 0; font-size: 15px; color: #fff; letter-spacing: -.2px; }
+    .brand span { font-size: 10.5px; color: #64748b; text-transform: uppercase; letter-spacing: .6px; }
+
+    .cmd-hint {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04); color: #94a3b8; font-size: 12px; cursor: pointer; margin-bottom: 14px;
+    }
+    .cmd-hint:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .kbd { font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 2px 5px; border-radius: 4px; background: rgba(255,255,255,0.1); color: #e2e8f0; }
+
+    .nav-group { font-size: 10px; text-transform: uppercase; letter-spacing: .9px; color: #475569; padding: 0 10px; margin: 14px 0 6px; font-weight: 700; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 11px; border-radius: 8px; border: none; background: transparent;
+      color: #cbd5e1; font-size: 13px; font-weight: 500; cursor: pointer; margin-bottom: 2px;
+      transition: all .15s; font-family: inherit;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .nav-btn.active { background: var(--primary); color: #fff; font-weight: 600; box-shadow: 0 4px 12px rgba(99,102,241,0.3); }
+    .pill { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,0.12); color: #fff; }
+
+    .env-box {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 12px; font-size: 11px; line-height: 1.65;
+    }
+    .dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok);
+      margin-right: 6px; animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16,185,129,.7); }
+      70% { box-shadow: 0 0 0 7px rgba(16,185,129,0); }
+      100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+    }
+    .env-box code { color: #a5b4fc; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; }
+
+    /* Main */
+    .main { flex: 1; padding: 26px 32px; max-width: 1400px; margin: 0 auto; width: 100%; overflow-x: hidden; }
+    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
+    .header h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.5px; }
+    .header p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 8px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent;
+      transition: all .15s; font-family: inherit;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(79,70,229,.3); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-danger { background: rgba(239,68,68,.08); color: var(--bad); border-color: rgba(239,68,68,.2); }
+    .btn-danger:hover { background: rgba(239,68,68,.16); }
+
+    /* KPIs */
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+    }
+    .kpi::after {
+      content: ""; position: absolute; right: -20px; top: -20px; width: 70px; height: 70px;
+      border-radius: 50%; background: var(--c, var(--primary)); opacity: .07;
+    }
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+    .kpi-val { font-size: 30px; font-weight: 800; margin: 6px 0 2px; letter-spacing: -.6px; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* Toolbar */
+    .toolbar-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+      padding: 12px 14px; margin-bottom: 18px; box-shadow: var(--shadow);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+    input, select, textarea {
+      padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 13px; background: var(--surface-2); color: var(--text); font-family: inherit; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .filters input { flex: 1; min-width: 210px; }
+
+    .view-toggle { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 3px; }
+    .view-toggle button {
+      border: none; background: transparent; color: var(--muted); padding: 5px 12px;
+      border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .view-toggle button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+
+    /* Table */
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 780px; }
+    th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
+    th { background: var(--surface-2); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+    tbody tr { transition: background .12s; cursor: pointer; }
+    tbody tr:hover { background: var(--surface-2); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .id-tag {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600;
+      padding: 3px 7px; border-radius: 6px; background: var(--primary-soft); color: var(--primary);
+    }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .New { background: #dbeafe; color: #1d4ed8; }
+    .In-Progress { background: #fef3c7; color: #b45309; }
+    .Completed { background: #dcfce7; color: #15803d; }
+    .prio-High { background: #fee2e2; color: #b91c1c; }
+    .prio-Medium { background: #fef3c7; color: #b45309; }
+    .prio-Low { background: #e2e8f0; color: #334155; }
+
+    /* Kanban with Drag & Drop */
+    .kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .k-col {
+      background: var(--surface-2); border: 1px dashed var(--border); border-radius: 14px;
+      padding: 14px; min-height: 360px; transition: border-color .15s, background .15s;
+    }
+    .k-col.drag-over { border-color: var(--primary); background: var(--primary-soft); }
+    .k-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+    .k-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+      padding: 13px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.04); cursor: grab;
+      transition: transform .12s, border-color .12s, opacity .12s;
+    }
+    .k-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .k-card.dragging { opacity: .45; }
+    .k-card-title { font-size: 13px; font-weight: 600; margin: 8px 0; line-height: 1.4; }
+    .k-card-foot { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); }
+
+    /* Analytics */
+    .analytics-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; }
+    .chart-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; box-shadow: var(--shadow);
+    }
+    .chart-card h3 { margin: 0 0 16px; font-size: 14px; font-weight: 700; }
+    .bar-row { margin-bottom: 12px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; font-weight: 500; }
+    .bar-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4f46e5, #8b5cf6); transition: width .4s ease; }
+
+    /* Modal, Command Palette, Drawer */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(2,6,23,.6); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 70; padding: 16px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 480px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.35);
+    }
+    .modal h3 { margin: 0 0 14px; font-size: 17px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .cmd-box { max-width: 540px; padding: 0; overflow: hidden; }
+    .cmd-input { width: 100%; border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding: 16px; font-size: 14px; background: var(--surface); }
+    .cmd-input:focus { box-shadow: none; }
+    .cmd-list { max-height: 300px; overflow-y: auto; padding: 8px; }
+    .cmd-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .cmd-item:hover { background: var(--primary-soft); color: var(--primary); }
+
+    .drawer-bg { position: fixed; inset: 0; background: rgba(2,6,23,.45); display: none; justify-content: flex-end; z-index: 65; }
+    .drawer-bg.open { display: flex; }
+    .drawer {
+      background: var(--surface); width: 100%; max-width: 430px; height: 100%;
+      padding: 24px; border-left: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px;
+      overflow-y: auto; box-shadow: -12px 0 40px rgba(0,0,0,.25);
+    }
+    .timeline { border-left: 2px solid var(--border); padding-left: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 12px; color: var(--muted); }
+    .tl-item strong { color: var(--text); }
+
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+      opacity: 0; transform: translateY(10px); transition: all .2s; pointer-events: none; z-index: 99;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 980px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .kanban, .analytics-grid { grid-template-columns: 1fr; }
+      .main { padding: 18px 14px; }
+    }
+  
+
+</style>
+
+<style id="rawabi-final">
+body {
+  background: url('/images/rawabi.jpg') center/cover no-repeat fixed !important;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.25);
+  z-index: -1;
+  pointer-events: none;
+}
+main, .main, .content, .app, #app, .layout, .wrapper, .container {
+  background: transparent !important;
+}
+.card, .stat-card, .kpi-card, .panel, .table-wrap, .table-container, .toolbar, .filter-bar, table {
+  background: rgba(255, 255, 255, 0.70) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+</style>
+
+
+
+
+
+
+<style id="table-text-fix">
+/* ============================
+   1. الثيم الأبيض (Light Mode)
+   ============================ */
+table, thead, tbody, tr, th, td {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+table thead th {
+  background-color: rgba(241, 245, 249, 0.92) !important;
+  color: #0f172a !important;
+}
+table tbody tr:hover td {
+  background-color: rgba(241, 245, 249, 0.95) !important;
+}
+
+/* السايد بار في الثيم الأبيض: أبيض ونص داكن */
+aside, .sidebar, nav.sidebar, .side-nav, .left-panel {
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(8px) !important;
+  color: #0f172a !important;
+  border-right: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+aside a, aside button, aside span, aside div, aside p, aside h1, aside h2, aside h3,
+.sidebar a, .sidebar button, .sidebar span, .sidebar div, .sidebar p {
+  color: #0f172a !important;
+}
+
+/* ============================
+   2. الثيم الأسود (Dark Mode)
+   ============================ */
+html.dark table, body.dark table, [data-theme="dark"] table,
+html.dark thead, body.dark thead, [data-theme="dark"] thead,
+html.dark tbody, body.dark tbody, [data-theme="dark"] tbody,
+html.dark tr, body.dark tr, [data-theme="dark"] tr,
+html.dark th, body.dark th, [data-theme="dark"] th,
+html.dark td, body.dark td, [data-theme="dark"] td {
+  background-color: rgba(15, 23, 42, 0.88) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+html.dark table tbody tr:hover td,
+body.dark table tbody tr:hover td,
+[data-theme="dark"] table tbody tr:hover td {
+  background-color: rgba(30, 41, 59, 0.95) !important;
+}
+html.dark table tbody td a,
+body.dark table tbody td a,
+[data-theme="dark"] table tbody td a {
+  color: #ffffff !important;
+}
+
+/* السايد بار في الثيم الأسود: يرجع أسود ونص أبيض */
+html.dark aside, body.dark aside, [data-theme="dark"] aside,
+html.dark .sidebar, body.dark .sidebar, [data-theme="dark"] .sidebar {
+  background: rgba(15, 23, 42, 0.92) !important;
+  color: #f8fafc !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
+}
+html.dark aside a, html.dark aside button, html.dark aside span, html.dark aside div, html.dark aside p,
+body.dark aside a, body.dark aside button, body.dark aside span, body.dark aside div, body.dark aside p,
+[data-theme="dark"] aside a, [data-theme="dark"] aside button, [data-theme="dark"] aside span, [data-theme="dark"] aside div, [data-theme="dark"] aside p,
+html.dark .sidebar a, html.dark .sidebar button, html.dark .sidebar span, html.dark .sidebar div, html.dark .sidebar p,
+body.dark .sidebar a, body.dark .sidebar button, body.dark .sidebar span, body.dark .sidebar div, body.dark .sidebar p,
+[data-theme="dark"] .sidebar a, [data-theme="dark"] .sidebar button, [data-theme="dark"] .sidebar span, [data-theme="dark"] .sidebar div, [data-theme="dark"] .sidebar p {
+  color: #f8fafc !important;
+}
+
+/* ============================
+   3. إصلاح البادجات الصغيرة في الثيم الأسود (خط داكن واضح فوق الخلفية الفاتحة)
+   ============================ */
+html.dark table tbody td .badge,
+html.dark table tbody td [class*="badge"],
+html.dark table tbody td [class*="pill"],
+html.dark table tbody td [class*="status"],
+html.dark table tbody td [class*="priority"],
+body.dark table tbody td .badge,
+body.dark table tbody td [class*="badge"],
+body.dark table tbody td [class*="pill"],
+body.dark table tbody td [class*="status"],
+body.dark table tbody td [class*="priority"],
+[data-theme="dark"] table tbody td .badge,
+[data-theme="dark"] table tbody td [class*="badge"],
+[data-theme="dark"] table tbody td [class*="pill"],
+[data-theme="dark"] table tbody td [class*="status"],
+[data-theme="dark"] table tbody td [class*="priority"] {
+  color: #0f172a !important;
+  font-weight: 600 !important;
+}
+</style>
+
+
+<style id="brand-footer-fix">
+/* إصلاح لون عنوان Kharoub ITSM في الثيم الأسود */
+html.dark aside h1, html.dark aside h2, html.dark aside h3, html.dark aside strong, html.dark aside b,
+body.dark aside h1, body.dark aside h2, body.dark aside h3, body.dark aside strong, body.dark aside b,
+[data-theme="dark"] aside h1, [data-theme="dark"] aside h2, [data-theme="dark"] aside h3, [data-theme="dark"] aside strong, [data-theme="dark"] aside b,
+html.dark .sidebar h1, html.dark .sidebar h2, html.dark .sidebar h3, html.dark .sidebar strong, html.dark .sidebar b,
+body.dark .sidebar h1, body.dark .sidebar h2, body.dark .sidebar h3, body.dark .sidebar strong, body.dark .sidebar b,
+[data-theme="dark"] .sidebar h1, [data-theme="dark"] .sidebar h2, [data-theme="dark"] .sidebar h3, [data-theme="dark"] .sidebar strong, [data-theme="dark"] .sidebar b,
+html.dark .brand, body.dark .brand, [data-theme="dark"] .brand,
+html.dark .logo, body.dark .logo, [data-theme="dark"] .logo {
+  color: #ffffff !important;
+}
+
+/* تنسيق الفوتر (متناسق مع الثيم الأبيض) */
+.site-footer {
+  margin-top: 28px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  color: #0f172a;
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+.site-footer a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 500;
+}
+.site-footer a:hover {
+  text-decoration: underline;
+}
+
+/* تنسيق الفوتر في الثيم الأسود */
+html.dark .site-footer, body.dark .site-footer, [data-theme="dark"] .site-footer {
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+html.dark .site-footer a, body.dark .site-footer a, [data-theme="dark"] .site-footer a {
+  color: #93c5fd;
+}
+</style>
+
+
+<style id="header-reset-fix">
+/* 1. توضيح عنوان IT Service Desk والوصف في الثيمين */
+header, .page-header, .topbar, .hero, .header-bar, main > div:first-child {
+  background: rgba(255, 255, 255, 0.82) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  padding: 16px 20px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  margin-bottom: 16px !important;
+}
+
+header h1, .page-header h1, .topbar h1, .page-title, main > div:first-child h1 {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+header p, .page-header p, .topbar p, .subtitle, .page-subtitle, main > div:first-child p {
+  color: #334155 !important;
+  text-shadow: none !important;
+}
+
+/* الثيم الأسود للعنوان والوصف */
+html.dark header, body.dark header, [data-theme="dark"] header,
+html.dark .page-header, body.dark .page-header, [data-theme="dark"] .page-header,
+html.dark .topbar, body.dark .topbar, [data-theme="dark"] .topbar,
+html.dark main > div:first-child, body.dark main > div:first-child, [data-theme="dark"] main > div:first-child {
+  background: rgba(15, 23, 42, 0.82) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+html.dark header h1, body.dark header h1, [data-theme="dark"] header h1,
+html.dark .page-title, body.dark .page-title, [data-theme="dark"] .page-title,
+html.dark main > div:first-child h1, body.dark main > div:first-child h1, [data-theme="dark"] main > div:first-child h1 {
+  color: #ffffff !important;
+}
+html.dark header p, body.dark header p, [data-theme="dark"] header p,
+html.dark .subtitle, body.dark .subtitle, [data-theme="dark"] .subtitle,
+html.dark .page-subtitle, body.dark .page-subtitle, [data-theme="dark"] .page-subtitle,
+html.dark main > div:first-child p, body.dark main > div:first-child p, [data-theme="dark"] main > div:first-child p {
+  color: #e2e8f0 !important;
+}
+
+/* 2. زر Reset Demo واضح جداً في الثيمين */
+button[onclick*="reset" i],
+button[id*="reset" i],
+.btn-reset,
+button.danger,
+button.btn-danger {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border: 1px solid #b91c1c !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35) !important;
+}
+button[onclick*="reset" i]:hover,
+button[id*="reset" i]:hover,
+.btn-reset:hover {
+  background: #b91c1c !important;
+}
+</style>
+
 </head>
 <body>
-  <div class="container">
-    <div class="header-row">
-      <h1>IT Training Demo</h1>
-      <button type="button" class="btn-danger" onclick="resetDemoData()">Reset Demo Data</button>
+<aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-mark">KH</div>
+        <div>
+          <h2>Kharoub ITSM</h2>
+          <span>ykharoub</span>
+        </div>
+      </div>
+
+      <button class="cmd-hint" onclick="openCmd()">
+        <span>Quick Jump...</span>
+        <span class="kbd">Ctrl+K</span>
+      </button>
+
+      <div class="nav-group">Queues</div>
+      <button class="nav-btn active" data-q="All" onclick="setQueue('All', this)"><span>All Tickets</span><span class="pill" id="nAll">0</span></button>
+      <button class="nav-btn" data-q="New" onclick="setQueue('New', this)"><span>New</span><span class="pill" id="nNew">0</span></button>
+      <button class="nav-btn" data-q="In Progress" onclick="setQueue('In Progress', this)"><span>In Progress</span><span class="pill" id="nProg">0</span></button>
+      <button class="nav-btn" data-q="Completed" onclick="setQueue('Completed', this)"><span>Completed</span><span class="pill" id="nDone">0</span></button>
+
+      <div class="nav-group">Workspace</div>
+      <button class="nav-btn" onclick="setView('analytics')"><span>Analytics & SLA</span></button>
+      <button class="nav-btn" onclick="openModal()"><span>+ New Ticket</span></button>
+      <button class="nav-btn" onclick="exportCSV()"><span>Export CSV</span></button>
+      <button class="nav-btn" onclick="toggleTheme()"><span id="themeLabel">Dark Mode</span></button>
     </div>
 
-    <div class="notice">
-      <strong>Note:</strong> This is a training prototype. Data is stored locally in this browser (localStorage) and is not shared between users.
+    <div class="env-box">
+      <div style="color:#fff;font-weight:700;"><span class="dot"></span>Nginx Online · HTTP 200</div>
+      <div>Node: <code>training-server</code></div>
+      <div>Addr: <code>192.168.74.130</code></div>
+      <div style="color:#64748b;margin-top:4px;">Mode: Local Persistence</div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+<div class="header">
+      <div>
+        <h1>IT Service Desk</h1>
+        <p>Enterprise incident & request operations · Press <span class="kbd" style="color:var(--text);background:var(--surface-2);">Ctrl+K</span> for commands</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-outline" onclick="exportCSV()">Export CSV</button>
+        <button class="btn btn-danger" onclick="resetDemoData()">Reset Demo</button>
+        <button class="btn btn-primary" onclick="openModal()">+ New Ticket</button>
+      </div>
     </div>
 
-    <div class="stats">
-      <div class="stat-card">Total Requests<span id="countTotal">10</span></div>
-      <div class="stat-card">New<span id="countNew">4</span></div>
-      <div class="stat-card">In Progress<span id="countProgress">3</span></div>
-      <div class="stat-card">Completed<span id="countCompleted">3</span></div>
-    </div>
+    <section class="kpis">
+      <div class="kpi" style="--c:#4f46e5">
+        <div class="kpi-label">Total Tickets</div>
+        <div class="kpi-val" id="kTotal">0</div>
+        <div class="kpi-sub">All recorded items</div>
+      </div>
+      <div class="kpi" style="--c:#2563eb">
+        <div class="kpi-label">New</div>
+        <div class="kpi-val" id="kNew">0</div>
+        <div class="kpi-sub">Pending triage</div>
+      </div>
+      <div class="kpi" style="--c:#f59e0b">
+        <div class="kpi-label">In Progress</div>
+        <div class="kpi-val" id="kProg">0</div>
+        <div class="kpi-sub">Active investigation</div>
+      </div>
+      <div class="kpi" style="--c:#10b981">
+        <div class="kpi-label">Resolution Rate</div>
+        <div class="kpi-val" id="kPct">0%</div>
+        <div class="kpi-sub" id="kDoneSub">0 completed</div>
+      </div>
+    </section>
 
-    <div class="add-box">
-      <form class="add-form" novalidate="" onsubmit="addTicket(event)">
-        <input type="text" id="newTitle" placeholder="New request title (e.g., Setup VPN on laptop)...">
-        <select id="newCategory" aria-label="Category">
-                <option value="Network">Network</option>
-                <option value="Printers">Printers</option>
-                <option value="OS / System">OS / System</option>
-                <option value="Servers &amp; Virtualization">Servers &amp; Virtualization</option>
-                <option value="Software &amp; Inventory">Software &amp; Inventory</option>
-                <option value="IP Phones">IP Phones</option>
-                <option value="Access">Access</option>
-                <option value="Email">Email</option>
-            </select>
-        <select id="newPriority">
-          <option value="Low">Low</option>
-          <option value="Medium" selected="">Medium</option>
+    <section class="toolbar-card">
+      <div class="filters">
+        <input type="text" id="searchInput" placeholder="Filter by ID, title, or category..." oninput="render()">
+        <select id="priorityFilter" onchange="render()">
+          <option value="All">All Priorities</option>
           <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
         </select>
-        <button type="submit" class="btn-primary">+ Add Request</button>
-      </form>
-      <div id="validationError" class="error-msg">Validation Error: Request title cannot be empty.</div>
-    </div>
+      </div>
+      <div class="view-toggle">
+        <button id="vTable" class="active" onclick="setView('table')">Table</button>
+        <button id="vBoard" onclick="setView('board')">Board</button>
+        <button id="vAnalytics" onclick="setView('analytics')">Analytics</button>
+      </div>
+    </section>
 
-    <div class="controls">
-      <input type="text" id="searchInput" placeholder="Search requests by title..." oninput="renderTickets()">
-      <select id="statusFilter" onchange="renderTickets()">
-        <option value="All">All Statuses</option>
-        <option value="New">New</option>
-        <option value="In Progress">In Progress</option>
-        <option value="Completed">Completed</option>
-      </select>
-    </div>
+    <section id="contentArea"></section>
+  
 
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Title</th>
-          <th>Category</th>
-          <th>Priority</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody id="ticketTable">
-          <tr>
-            <td><strong>REQ-1</strong></td>
-            <td>Configure VLANs and trunk port on Alcatel switch</td>
-            <td>Network</td>
-            <td>High</td>
-            <td>
-              <span class="badge Completed">Completed</span>
-              <select class="status-select" onchange="updateStatus('REQ-1', this.value)">
-                <option value="New">New</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed" selected="">Completed</option>
-              </select>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>REQ-2</strong></td>
-            <td>Install and test network printer driver in HR</td>
-            <td>Printers</td>
-            <td>Medium</td>
-            <td>
-              <span class="badge Completed">Completed</span>
-              <select class="status-select" onchange="updateStatus('REQ-2', this.value)">
-                <option value="New">New</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed" selected="">Completed</option>
-              </select>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>REQ-3</strong></td>
-            <td>Format laptop and install standard office software</td>
-            <td>OS / System</td>
-            <td>High</td>
-            <td>
-              <span class="badge In-Progress">In Progress</span>
-              <select class="status-select" onchange="updateStatus('REQ-3', this.value)">
-                <option value="New">New</option>
-                <option value="In Progress" selected="">In Progress</option>
-                <option value="Completed">Completed</option>
-              </select>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>REQ-4</strong></td>
-            <td>Deploy OCS Inventory Agent on store workstations</td>
-            <td>Software &amp; Inventory</td>
-            <td>Low</td>
-            <td>
-              <span class="badge Completed">Completed</span>
-              <select class="status-select" onchange="updateStatus('REQ-4', this.value)">
-                <option value="New">New</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed" selected="">Completed</option>
-              </select>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>REQ-5</strong></td>
-            <td>Replace faulty IP phone at reception desk</td>
-            <td>IP Phones</td>
-            <td>High</td>
-            <td>
-              <span class="badge In-Progress">In Progress</span>
-              <select class="status-select" onchange="updateStatus('REQ-5', this.value)">
-                <option value="New">New</option>
-                <option value="In Progress" selected="">In Progress</option>
-                <option value="Completed">Completed</option>
-              </select>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>REQ-6</strong></td>
-            <td>Verify Nginx service and HTTP 200 response on lab VM</td>
-            <td>Servers &amp; Virtualization</td>
-            <td>High</td>
-            <td>
-              <span class="badge New">New</span>
-              <select class="status-select" onchange="updateStatus('REQ-6', this.value)">
-                <option value="New" selected="">New</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed">Completed</option>
-              </select>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>REQ-7</strong></td>
-            <td>Troubleshoot static IP and DNS resolution on Ubuntu client</td>
-            <td>Network</td>
-            <td>Medium</td>
-            <td>
-              <span class="badge New">New</span>
-              <select class="status-select" onchange="updateStatus('REQ-7', this.value)">
-                <option value="New" selected="">New</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed">Completed</option>
-              </select>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>REQ-8</strong></td>
-            <td>Clear paper jam and replace drum unit on LaserJet printer</td>
-            <td>Printers</td>
-            <td>Medium</td>
-            <td>
-              <span class="badge In-Progress">In Progress</span>
-              <select class="status-select" onchange="updateStatus('REQ-8', this.value)">
-                <option value="New">New</option>
-                <option value="In Progress" selected="">In Progress</option>
-                <option value="Completed">Completed</option>
-              </select>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>REQ-9</strong></td>
-            <td>Create Active Directory user account in test.com domain</td>
-            <td>Access</td>
-            <td>Low</td>
-            <td>
-              <span class="badge New">New</span>
-              <select class="status-select" onchange="updateStatus('REQ-9', this.value)">
-                <option value="New" selected="">New</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed">Completed</option>
-              </select>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>REQ-10</strong></td>
-            <td>Fix Outlook email sync and OST profile error</td>
-            <td>Email</td>
-            <td>Medium</td>
-            <td>
-              <span class="badge New">New</span>
-              <select class="status-select" onchange="updateStatus('REQ-10', this.value)">
-                <option value="New" selected="">New</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed">Completed</option>
-              </select>
-            </td>
-          </tr>
-        </tbody>
-    </table>
+<footer class="site-footer">
+  <span>By: Yamen Kharoub | Bayti Real Estate Investment Company</span>
+  <span>Contact: <a href="mailto:ykharoub@rawabi.ps">ykharoub@rawabi.ps</a></span>
+</footer>
+
+</main>
+
+  <!-- Command Palette -->
+  <div class="overlay" id="cmdBg" onclick="if(event.target===this) closeCmd()">
+    <div class="modal cmd-box">
+      <input class="cmd-input" id="cmdInput" placeholder="Type a command or search tickets..." oninput="renderCmd()">
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
   </div>
+
+  <!-- Create Ticket Modal -->
+  <div class="overlay" id="modalBg" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <h3>Create Support Ticket</h3>
+      <form onsubmit="addTicket(event)" novalidate>
+        <div class="field">
+          <label>Title</label>
+          <input type="text" id="mTitle" placeholder="e.g., Restore VPN tunnel for branch office">
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select id="mCat">
+            <option>Network</option><option>Printers</option><option>OS / System</option>
+            <option>Servers & Virtualization</option><option>Software & Inventory</option>
+            <option>IP Phones</option><option>Access</option><option>Email</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Priority</label>
+          <select id="mPrio"><option>Low</option><option selected>Medium</option><option>High</option></select>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Ticket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ticket Drawer -->
+  <div class="drawer-bg" id="drawerBg" onclick="if(event.target===this) closeDrawer()">
+    <div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="id-tag" id="dId">REQ-1</span>
+        <button class="btn btn-outline" onclick="closeDrawer()">Close</button>
+      </div>
+      <h3 id="dTitle" style="margin:0;">Title</h3>
+      <div style="font-size:12.5px;color:var(--muted);">Category: <strong id="dCat" style="color:var(--text);"></strong></div>
+      <div class="field"><label>Status</label><select id="dStatus" onchange="updateFromDrawer()"></select></div>
+      <div class="field"><label>Priority</label><select id="dPrio" onchange="updateFromDrawer()"></select></div>
+      <div class="field">
+        <label>Add Internal Note</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="noteInput" placeholder="Write update..." style="flex:1;">
+          <button class="btn btn-primary" onclick="addNote()">Post</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Activity Log</label>
+        <div class="timeline" id="dLog"></div>
+      </div>
+      <div style="margin-top:auto;">
+        <button class="btn btn-danger" style="width:100%;" onclick="deleteFromDrawer()">Delete Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
 
   <script>
     const STORAGE_KEY = "it_training_demo_tickets_v1";
+    const THEME_KEY = "nexus_itsm_theme_v1";
 
     const defaultTickets = [
-            { id: "REQ-1", title: "Configure VLANs and trunk port on Alcatel switch", category: "Network", priority: "High", status: "Completed" },
-            { id: "REQ-2", title: "Install and test network printer driver in HR", category: "Printers", priority: "Medium", status: "Completed" },
-            { id: "REQ-3", title: "Format laptop and install standard office software", category: "OS / System", priority: "High", status: "In Progress" },
-            { id: "REQ-4", title: "Deploy OCS Inventory Agent on store workstations", category: "Software & Inventory", priority: "Low", status: "Completed" },
-            { id: "REQ-5", title: "Replace faulty IP phone at reception desk", category: "IP Phones", priority: "High", status: "In Progress" },
-            { id: "REQ-6", title: "Verify Nginx service and HTTP 200 response on lab VM", category: "Servers & Virtualization", priority: "High", status: "New" },
-            { id: "REQ-7", title: "Troubleshoot static IP and DNS resolution on Ubuntu client", category: "Network", priority: "Medium", status: "New" },
-            { id: "REQ-8", title: "Clear paper jam and replace drum unit on LaserJet printer", category: "Printers", priority: "Medium", status: "In Progress" },
-            { id: "REQ-9", title: "Create Active Directory user account in test.com domain", category: "Access", priority: "Low", status: "New" },
-            { id: "REQ-10", title: "Fix Outlook email sync and OST profile error", category: "Email", priority: "Medium", status: "New" }
-        ];
+      { id: "REQ-1", title: "Configure VLANs and trunk port on Alcatel switch", category: "Network", priority: "High", status: "Completed", log: ["Ticket created", "Marked Completed"] },
+      { id: "REQ-2", title: "Install and test network printer driver in HR", category: "Printers", priority: "Medium", status: "Completed", log: ["Ticket created", "Driver verified"] },
+      { id: "REQ-3", title: "Format laptop and install standard office software", category: "OS / System", priority: "High", status: "In Progress", log: ["Ticket created", "Imaging in progress"] },
+      { id: "REQ-4", title: "Deploy OCS Inventory Agent on store workstations", category: "Software & Inventory", priority: "Low", status: "Completed", log: ["Ticket created", "Agent deployed"] },
+      { id: "REQ-5", title: "Replace faulty IP phone at reception desk", category: "IP Phones", priority: "High", status: "In Progress", log: ["Ticket created", "Spare unit ordered"] },
+      { id: "REQ-6", title: "Verify Nginx service and HTTP 200 response on lab VM", category: "Servers & Virtualization", priority: "High", status: "New", log: ["Ticket created"] },
+      { id: "REQ-7", title: "Troubleshoot static IP and DNS resolution on Ubuntu client", category: "Network", priority: "Medium", status: "New", log: ["Ticket created"] },
+      { id: "REQ-8", title: "Clear paper jam and replace drum unit on LaserJet printer", category: "Printers", priority: "Medium", status: "In Progress", log: ["Ticket created", "Assigned to technician"] },
+      { id: "REQ-9", title: "Create Active Directory user account in test.com domain", category: "Access", priority: "Low", status: "New", log: ["Ticket created"] },
+      { id: "REQ-10", title: "Fix Outlook email sync and OST profile error", category: "Email", priority: "Medium", status: "New", log: ["Ticket created"] }
+    ];
 
-    let tickets = loadTickets();
+    let tickets = load();
+    let activeQueue = "All";
+    let activeView = "table";
+    let selectedId = null;
+    let draggedId = null;
 
-    function loadTickets() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try { return JSON.parse(saved); } catch (e) { console.error(e); }
-      }
+    function load() {
+      try { const s = localStorage.getItem(STORAGE_KEY); if (s) return JSON.parse(s).map(t => ({ ...t, log: t.log || ["Ticket created"] })); } catch {}
       return JSON.parse(JSON.stringify(defaultTickets));
     }
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets)); }
+    function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2200); }
+    function nowTime() { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
 
-    function saveTickets() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
+    function applyTheme(m) {
+      document.body.classList.toggle("dark", m === "dark");
+      document.getElementById("themeLabel").textContent = m === "dark" ? "Light Mode" : "Dark Mode";
+    }
+    function toggleTheme() {
+      const n = document.body.classList.contains("dark") ? "light" : "dark";
+      localStorage.setItem(THEME_KEY, n); applyTheme(n);
     }
 
-    function getNextId() {
-      let maxNum = 0;
-      tickets.forEach(t => {
-        const num = parseInt(t.id.replace("REQ-", ""), 10);
-        if (!isNaN(num) && num > maxNum) maxNum = num;
-      });
-      return "REQ-" + (maxNum + 1);
+    function setQueue(q, el) {
+      activeQueue = q;
+      document.querySelectorAll(".nav-btn[data-q]").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+      if (activeView === "analytics") setView("table"); else render();
+    }
+    function setView(v) {
+      activeView = v;
+      ["Table","Board","Analytics"].forEach(k => document.getElementById("v"+k).classList.toggle("active", v === k.toLowerCase()));
+      render();
     }
 
-    function addTicket(event) {
-      event.preventDefault();
-      const titleInput = document.getElementById("newTitle");
-      const errorDiv = document.getElementById("validationError");
-      const title = titleInput.value.trim();
+    function openModal() { document.getElementById("modalBg").classList.add("open"); document.getElementById("mTitle").focus(); }
+    function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
+    function openCmd() { document.getElementById("cmdBg").classList.add("open"); document.getElementById("cmdInput").value = ""; renderCmd(); document.getElementById("cmdInput").focus(); }
+    function closeCmd() { document.getElementById("cmdBg").classList.remove("open"); }
 
-      if (!title) {
-        errorDiv.style.display = "block";
-        titleInput.style.borderColor = "#dc2626";
-        return;
+    document.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmd(); }
+      if (e.key === "Escape") { closeCmd(); closeModal(); closeDrawer(); }
+    });
+
+    function renderCmd() {
+      const q = document.getElementById("cmdInput").value.toLowerCase();
+      const cmds = [
+        { label: "+ Create New Ticket", run: () => { closeCmd(); openModal(); } },
+        { label: "Switch to Table View", run: () => { closeCmd(); setView("table"); } },
+        { label: "Switch to Kanban Board", run: () => { closeCmd(); setView("board"); } },
+        { label: "Open Analytics & SLA", run: () => { closeCmd(); setView("analytics"); } },
+        { label: "Toggle Dark / Light Mode", run: () => { closeCmd(); toggleTheme(); } },
+        { label: "Export Tickets to CSV", run: () => { closeCmd(); exportCSV(); } }
+      ];
+      const tMatches = tickets.filter(t => t.id.toLowerCase().includes(q) || t.title.toLowerCase().includes(q)).slice(0,5)
+        .map(t => ({ label: `${t.id} — ${t.title}`, run: () => { closeCmd(); openDrawer(t.id); } }));
+      const items = [...cmds.filter(c => c.label.toLowerCase().includes(q)), ...tMatches];
+      window._cmdItems = items;
+      document.getElementById("cmdList").innerHTML = items.map((i,idx) =>
+        `<div class="cmd-item" onclick="window._cmdItems[${idx}].run()"><span>${i.label}</span><span style="font-size:11px;opacity:.6;">↵</span></div>`
+      ).join("") || `<div style="padding:12px;color:var(--muted);font-size:13px;">No results</div>`;
+    }
+
+    function nextId() {
+      let max = 0; tickets.forEach(t => { const n = parseInt(t.id.replace("REQ-",""),10); if (!isNaN(n) && n > max) max = n; });
+      return "REQ-" + (max + 1);
+    }
+    function addTicket(e) {
+      e.preventDefault();
+      const title = document.getElementById("mTitle").value.trim();
+      if (!title) return;
+      const id = nextId();
+      tickets.unshift({ id, title, category: document.getElementById("mCat").value, priority: document.getElementById("mPrio").value, status: "New", log: [`[${nowTime()}] Ticket created`] });
+      save(); document.getElementById("mTitle").value = ""; closeModal(); render(); toast(`Created ${id}`);
+    }
+
+    function openDrawer(id) {
+      const t = tickets.find(x => x.id === id); if (!t) return;
+      selectedId = id;
+      document.getElementById("dId").textContent = t.id;
+      document.getElementById("dTitle").textContent = t.title;
+      document.getElementById("dCat").textContent = t.category;
+      document.getElementById("dStatus").innerHTML = ["New","In Progress","Completed"].map(s => `<option ${t.status===s?"selected":""}>${s}</option>`).join("");
+      document.getElementById("dPrio").innerHTML = ["Low","Medium","High"].map(p => `<option ${t.priority===p?"selected":""}>${p}</option>`).join("");
+      document.getElementById("dLog").innerHTML = (t.log || []).map(l => `<div class="tl-item">${l}</div>`).join("");
+      document.getElementById("drawerBg").classList.add("open");
+    }
+    function closeDrawer() { document.getElementById("drawerBg").classList.remove("open"); selectedId = null; }
+    function updateFromDrawer() {
+      const t = tickets.find(x => x.id === selectedId); if (!t) return;
+      t.status = document.getElementById("dStatus").value;
+      t.priority = document.getElementById("dPrio").value;
+      t.log = t.log || []; t.log.unshift(`[${nowTime()}] Updated → ${t.status} (${t.priority})`);
+      save(); openDrawer(t.id); render(); toast(`Updated ${t.id}`);
+    }
+    function addNote() {
+      const inp = document.getElementById("noteInput"); const txt = inp.value.trim(); if (!txt) return;
+      const t = tickets.find(x => x.id === selectedId); if (!t) return;
+      t.log = t.log || []; t.log.unshift(`[${nowTime()}] <strong>Note:</strong> ${txt}`);
+      inp.value = ""; save(); openDrawer(t.id); toast("Note posted");
+    }
+    function deleteFromDrawer() {
+      if (!selectedId) return;
+      if (confirm(`Delete ${selectedId}?`)) {
+        tickets = tickets.filter(x => x.id !== selectedId);
+        save(); closeDrawer(); render(); toast(`Deleted ${selectedId}`);
       }
-
-      errorDiv.style.display = "none";
-      titleInput.style.borderColor = "#ccc";
-
-      tickets.push({
-        id: getNextId(),
-        title: title,
-        category: document.getElementById("newCategory").value,
-        priority: document.getElementById("newPriority").value,
-        status: "New"
-      });
-
-      saveTickets();
-      titleInput.value = "";
-      renderTickets();
     }
 
-    function updateStatus(id, newStatus) {
-      const ticket = tickets.find(t => t.id === id);
-      if (ticket) {
-        ticket.status = newStatus;
-        saveTickets();
-        renderTickets();
-      }
+    function exportCSV() {
+      const rows = [["ID","Title","Category","Priority","Status"], ...tickets.map(t => [t.id, `"${t.title.replace(/"/g,'""')}"`, t.category, t.priority, t.status])];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rows.map(r=>r.join(",")).join("\n")], {type:"text/csv"}));
+      a.download = "kharoub-itsm-tickets.csv"; a.click(); toast("Exported CSV");
     }
-
     function resetDemoData() {
-      if (confirm("Reset all requests back to the original 10 demo items?")) {
+      if (confirm("Reset all tickets to default demo data?")) {
         localStorage.removeItem(STORAGE_KEY);
         tickets = JSON.parse(JSON.stringify(defaultTickets));
-        document.getElementById("searchInput").value = "";
-        document.getElementById("statusFilter").value = "All";
-        document.getElementById("validationError").style.display = "none";
-        renderTickets();
+        activeQueue = "All"; render(); toast("Demo restored");
       }
     }
 
-    function updateCounters() {
-      document.getElementById("countTotal").textContent = tickets.length;
-      document.getElementById("countNew").textContent = tickets.filter(t => t.status === "New").length;
-      document.getElementById("countProgress").textContent = tickets.filter(t => t.status === "In Progress").length;
-      document.getElementById("countCompleted").textContent = tickets.filter(t => t.status === "Completed").length;
+    function onDragStart(id) { draggedId = id; }
+    function onDropCol(status, e) {
+      e.preventDefault(); e.currentTarget.classList.remove("drag-over");
+      const t = tickets.find(x => x.id === draggedId);
+      if (t && t.status !== status) {
+        t.status = status; t.log = t.log || []; t.log.unshift(`[${nowTime()}] Moved to ${status}`);
+        save(); render(); toast(`${t.id} → ${status}`);
+      }
+      draggedId = null;
     }
 
-    function renderTickets() {
-      updateCounters();
-      const searchText = document.getElementById("searchInput").value.toLowerCase();
-      const statusValue = document.getElementById("statusFilter").value;
-      const tbody = document.getElementById("ticketTable");
-      tbody.innerHTML = "";
+    function renderAnalytics() {
+      const total = tickets.length || 1;
+      const cDone = tickets.filter(t => t.status === "Completed").length;
+      const pct = Math.round((cDone / total) * 100);
+      const circ = 2 * Math.PI * 52;
+      const dash = (pct / 100) * circ;
 
-      const filtered = tickets.filter(t => {
-        const matchesTitle = t.title.toLowerCase().includes(searchText);
-        const matchesStatus = statusValue === "All" || t.status === statusValue;
-        return matchesTitle && matchesStatus;
-      });
+      const cats = {};
+      tickets.forEach(t => { cats[t.category] = (cats[t.category] || 0) + 1; });
+      const maxCat = Math.max(...Object.values(cats), 1);
 
-      filtered.forEach(ticket => {
-        const badgeClass = ticket.status.replace(" ", "-");
-        tbody.innerHTML += `
-          <tr>
-            <td><strong>${ticket.id}</strong></td>
-            <td>${ticket.title}</td>
-            <td>${ticket.category}</td>
-            <td>${ticket.priority}</td>
-            <td>
-              <span class="badge ${badgeClass}">${ticket.status}</span>
-              <select class="status-select" onchange="updateStatus('${ticket.id}', this.value)">
-                <option value="New" ${ticket.status === "New" ? "selected" : ""}>New</option>
-                <option value="In Progress" ${ticket.status === "In Progress" ? "selected" : ""}>In Progress</option>
-                <option value="Completed" ${ticket.status === "Completed" ? "selected" : ""}>Completed</option>
-              </select>
-            </td>
-          </tr>
-        `;
-      });
+      return `
+        <div class="analytics-grid">
+          <div class="chart-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            <h3 style="align-self:flex-start;">Resolution Progress</h3>
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="52" fill="none" stroke="var(--surface-2)" stroke-width="14"/>
+              <circle cx="70" cy="70" r="52" fill="none" stroke="var(--ok)" stroke-width="14"
+                stroke-dasharray="${dash} ${circ}" stroke-linecap="round" transform="rotate(-90 70 70)"/>
+              <text x="70" y="76" text-anchor="middle" fill="var(--text)" font-size="24" font-weight="800">${pct}%</text>
+            </svg>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:8px;">${cDone} of ${tickets.length} tickets resolved</div>
+          </div>
+          <div class="chart-card">
+            <h3>Tickets by Category</h3>
+            ${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `
+              <div class="bar-row">
+                <div class="bar-label"><span>${k}</span><span>${v}</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${(v/maxCat)*100}%"></div></div>
+              </div>`).join("")}
+          </div>
+        </div>`;
     }
 
-    renderTickets();
+    function render() {
+      const total = tickets.length;
+      const cNew = tickets.filter(t => t.status === "New").length;
+      const cProg = tickets.filter(t => t.status === "In Progress").length;
+      const cDone = tickets.filter(t => t.status === "Completed").length;
+      const pct = total ? Math.round((cDone / total) * 100) : 0;
+
+      document.getElementById("kTotal").textContent = total;
+      document.getElementById("kNew").textContent = cNew;
+      document.getElementById("kProg").textContent = cProg;
+      document.getElementById("kPct").textContent = pct + "%";
+      document.getElementById("kDoneSub").textContent = `${cDone} completed`;
+      document.getElementById("nAll").textContent = total;
+      document.getElementById("nNew").textContent = cNew;
+      document.getElementById("nProg").textContent = cProg;
+      document.getElementById("nDone").textContent = cDone;
+
+      const area = document.getElementById("contentArea");
+      if (activeView === "analytics") { area.innerHTML = renderAnalytics(); return; }
+
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const pf = document.getElementById("priorityFilter").value;
+      const list = tickets.filter(t =>
+        (activeQueue === "All" || t.status === activeQueue) &&
+        (pf === "All" || t.priority === pf) &&
+        (t.title.toLowerCase().includes(q) || t.id.toLowerCase().includes(q) || t.category.toLowerCase().includes(q))
+      );
+
+      if (activeView === "table") {
+        area.innerHTML = `<div class="table-card"><div class="table-wrap"><table>
+          <thead><tr><th>ID</th><th>Request</th><th>Category</th><th>Priority</th><th>Status</th></tr></thead>
+          <tbody>${list.map(t => `
+            <tr onclick="openDrawer('${t.id}')">
+              <td><span class="id-tag">${t.id}</span></td>
+              <td><strong>${t.title}</strong></td>
+              <td>${t.category}</td>
+              <td><span class="badge prio-${t.priority}">${t.priority}</span></td>
+              <td><span class="badge ${t.status.replace(' ','-')}">${t.status}</span></td>
+            </tr>`).join("") || `<tr><td colspan="5" style="text-align:center;padding:34px;color:var(--muted);">No tickets found.</td></tr>`}
+          </tbody></table></div></div>`;
+      } else {
+        const cols = ["New", "In Progress", "Completed"];
+        area.innerHTML = `<div class="kanban">` + cols.map(st => {
+          const items = list.filter(t => t.status === st);
+          return `<div class="k-col" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="onDropCol('${st}', event)">
+            <div class="k-head"><span>${st}</span><span class="badge ${st.replace(' ','-')}">${items.length}</span></div>
+            ${items.map(t => `
+              <div class="k-card" draggable="true" ondragstart="onDragStart('${t.id}')" onclick="openDrawer('${t.id}')">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="id-tag">${t.id}</span>
+                  <span class="badge prio-${t.priority}">${t.priority}</span>
+                </div>
+                <div class="k-card-title">${t.title}</div>
+                <div class="k-card-foot"><span>${t.category}</span><span>Drag or click →</span></div>
+              </div>`).join("") || `<div style="font-size:12px;color:var(--muted);padding:12px 0;">Drop tickets here</div>`}
+          </div>`;
+        }).join("") + `</div>`;
+      }
+    }
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    render();
   </script>
-
-
-</body></html>
+</body>
+</html>
