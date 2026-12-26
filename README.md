@@ -70,5 +70,4 @@ Run on both training-server and ubuntu-client and wait for complete power-off be
 ---
 
 ## Author
-Yamen Kharoub
-Bayti Real Estate Investment Company
+Yamen Kharoub | Bayti Real Estate Investment Company
