@@ -1,61 +1,33 @@
-#!/usr/bin/env python3
-import subprocess
+import sys
+import time
 import urllib.request
 import urllib.error
-import sys
 
-URL = "http://127.0.0.1"
-TIMEOUT_SECONDS = 5
+URL = "http://192.168.74.130"
+TIMEOUT = 5
 
-def check_nginx_service():
+def main():
+    start = time.time()
     try:
-        result = subprocess.run(
-            ["systemctl", "is-active", "nginx"],
-            capture_output=True,
-            text=True,
-            timeout=TIMEOUT_SECONDS
-        )
-        status = result.stdout.strip()
-        if result.returncode == 0 and status == "active":
-            print(f"[PASS] Nginx service is active.")
-            return True
-        else:
-            print(f"[FAIL] Nginx service status: {status or 'inactive/error'}")
-            return False
-    except subprocess.TimeoutExpired:
-        print(f"[FAIL] systemctl check timed out after {TIMEOUT_SECONDS}s.")
-        return False
-    except Exception as e:
-        print(f"[FAIL] systemctl check error: {e}")
-        return False
-
-def check_http_endpoint():
-    try:
-        with urllib.request.urlopen(URL, timeout=TIMEOUT_SECONDS) as response:
-            code = response.getcode()
-            if code == 200:
-                print(f"[PASS] HTTP check succeeded ({URL} returned HTTP {code}).")
-                return True
+        with urllib.request.urlopen(URL, timeout=TIMEOUT) as resp:
+            elapsed = (time.time() - start) * 1000
+            status = resp.status
+            if status == 200:
+                print(f"[OK] {URL} | HTTP {status} | {elapsed:.1f} ms")
+                sys.exit(0)
             else:
-                print(f"[FAIL] HTTP check returned unexpected status: {code}")
-                return False
+                print(f"[FAIL] {URL} | HTTP {status} | {elapsed:.1f} ms")
+                sys.exit(1)
+    except urllib.error.HTTPError as e:
+        elapsed = (time.time() - start) * 1000
+        print(f"[FAIL] {URL} | HTTP {e.code} ({e.reason}) | {elapsed:.1f} ms")
+        sys.exit(1)
     except urllib.error.URLError as e:
-        print(f"[FAIL] HTTP connection failed: {e.reason}")
-        return False
-    except TimeoutError:
-        print(f"[FAIL] HTTP request timed out after {TIMEOUT_SECONDS}s.")
-        return False
+        print(f"[FAIL] {URL} | Connection Error: {e.reason}")
+        sys.exit(1)
     except Exception as e:
-        print(f"[FAIL] HTTP check error: {e}")
-        return False
+        print(f"[FAIL] {URL} | Unexpected Error: {e}")
+        sys.exit(1)
 
 if __name__ == "__main__":
-    service_ok = check_nginx_service()
-    http_ok = check_http_endpoint()
-
-    if service_ok and http_ok:
-        print("OVERALL STATUS: HEALTHY (Exit Code 0)")
-        sys.exit(0)
-    else:
-        print("OVERALL STATUS: UNHEALTHY (Exit Code 1)")
-        sys.exit(1)
+    main()
