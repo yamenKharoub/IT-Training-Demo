@@ -23,7 +23,7 @@
         v                   v
 +---------------+   +---------------+
 | ESXi Host 01  |   | ESXi Host 02  |
-| [ubuntu-srv]  |   | [Migrated VM] |
+| [training-srv]|   | [Migrated VM] |
 +-------+-------+   +-------+-------+
         |                   |
         +---------+---------+
