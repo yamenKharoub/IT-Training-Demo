@@ -3,9 +3,9 @@
 +-----------------------------------+          +-----------------------------------+
 |            Client VM              |          |          Web Server VM            |
 |-----------------------------------|          |-----------------------------------|
-| Hostname: ubuntu-client           |          | Hostname: ubuntu-server           |
+| Hostname: ubuntu-client           |          | Hostname: training-server         |
 | OS: Ubuntu Linux                  |          | OS: Ubuntu Linux                  |
-| IP: 192.168.74.129/24             |          | IP: 192.168.74.128/24             |
+| IP: 192.168.74.129/24             |          | IP: 192.168.74.130/24             |
 | MAC: 00:0c:29:67:70:a6            |          | MAC: 00:0c:29:dc:79:19            |
 | Browser: Firefox                  |          | Service: Nginx (Port 80)          |
 +-----------------+-----------------+          +-----------------+-----------------+
